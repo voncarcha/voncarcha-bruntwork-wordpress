@@ -1,0 +1,426 @@
+/*
+Theme Name: Bruntwork Theme
+Description: A modern WordPress theme for Bruntwork with Tailwind CSS a support and GSAP animations
+Version: 1.0
+Author: Bruntwork
+*/
+
+/* This theme uses Tailwind CSS for styling */
+/* Custom styles can be added here if needed */
+
+/* Ensure body takes full height for proper layout */
+html, body {
+    height: 100%;
+    background-color: #000A1D;
+    color: #fff;
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Account for WordPress admin bar */
+body.admin-bar {
+    padding-top: 32px; /* Default admin bar height */
+}
+
+/* Admin bar adjustments for mobile */
+@media screen and (max-width: 782px) {
+    body.admin-bar {
+        padding-top: 46px; /* Mobile admin bar height */
+    }
+}
+
+/* Hero Section Styles */
+.bg-hero-grid {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* Custom Gradient Buttons - Now using Tailwind classes */
+.bg-gradient-app {
+    background: linear-gradient(to right, #186EF2, #6D18EF);
+}
+
+.bg-gradient-app-hover {
+    background: linear-gradient(to left, #186EF2, #6D18EF);
+}
+
+.hover\:bg-gradient-app-hover:hover {
+    background: linear-gradient(to left, #186EF2, #6D18EF);
+}
+
+/* Custom animations and utilities */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+    animation: fadeIn 0.6s ease-out;
+}
+
+/* Hero Section Enhancements */
+.hero-section {
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-text {
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.hero-image {
+    filter: drop-shadow(0 25px 25px rgba(0, 0, 0, 0.15));
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+
+/* Wave decoration */
+.wave-decoration {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    z-index: 10;
+}
+
+/* Brand Section Styles */
+/* Brand logos container and animation */
+#brandLogosContainer {
+    width: 100%;
+    mask: linear-gradient(90deg, transparent, white 20%, white 80%, transparent);
+    -webkit-mask: linear-gradient(90deg, transparent, white 20%, white 80%, transparent);
+}
+
+#brandLogosTrack {
+    width: max-content;
+    animation: none; /* GSAP will handle the animation */
+}
+
+.brand-logo-item {
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    width: 180px; /* Fixed width for consistent spacing */
+    flex-shrink: 0;
+}
+
+.brand-logo-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    background: #fff;
+    height: 80px;
+    width: 100%;
+}
+
+.brand-logo {
+    height: 90%;
+    width: 90%;
+    object-fit: contain;
+    opacity: 0.8;
+}
+
+/* Responsive brand logos */
+@media (max-width: 768px) {
+    .brand-logo-link {
+        padding: 15px;
+        height: 60px;
+    }
+    
+    .brand-logo {
+        height: 90%;
+        width: 90%;
+    }
+}
+
+/* SVG visibility fixes */
+/* .waveline-svg {
+    filter: invert(1) brightness(0.8);
+    opacity: 0.9;
+} */
+
+.brand-svg {
+    opacity: 0.15;
+}
+
+/* Typography improvements with Poppins */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+}
+
+.hero-text {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+}
+
+/* Button styling with Poppins */
+.bg-gradient-app {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+}
+
+/* Navigation Styles */
+#topNav {
+    backdrop-filter: blur(10px);
+    background: rgba(0, 11, 38, 0.9);
+}
+
+.nav-link {
+    display: block;
+    padding: 8px 0;
+    transition: all 0.3s ease;
+}
+
+
+/* Mobile menu button hover effects */
+#menuToggle:hover img,
+#menuClose:hover img {
+    opacity: 0.8;
+    transform: scale(1.1);
+    transition: all 0.3s ease;
+}
+
+/* Logo styling */
+#topNav img[alt*="logo"], 
+#topNav img[src*="logo"] {
+    object-fit: contain;
+    max-height: 48px;
+    width: auto;
+    max-width: 150px;
+}
+
+/* About Section Styles */
+#about .waveline-svg {
+    filter: invert(1) brightness(0.8);
+    opacity: 0.9;
+    margin-bottom: 1rem;
+}
+
+#about .brand-svg {
+    opacity: 0.1;
+}
+
+#about a {
+    color: inherit;
+    text-decoration: none;
+}
+
+#about a:hover {
+    color: #186EF2;
+}
+
+/* About section responsive adjustments */
+@media (max-width: 1024px) {
+    #about header {
+        text-align: center;
+    }
+    
+    #about .absolute {
+        display: none;
+    }
+}
+
+/* Projects Section Styles */
+#projects .waveline-svg {
+    filter: invert(1) brightness(0.8);
+    opacity: 0.9;
+    margin-bottom: 1rem;
+}
+
+#projects .brand-svg {
+    opacity: 0.1;
+}
+
+.project-item img {
+    transition: transform 0.3s ease;
+}
+
+.project-item:hover img {
+    transform: scale(1.05);
+}
+
+.project-item a {
+    transform: scale(0.95);
+    transition: all 0.3s ease;
+}
+
+.project-item:hover a {
+    transform: scale(1);
+}
+
+/* Projects responsive adjustments */
+@media (max-width: 1024px) {
+    #projects header {
+        text-align: center;
+    }
+    
+    #projects .absolute {
+        display: none;
+    }
+}
+
+/* Services Section Styles */
+#services .waveline-svg {
+    filter: invert(1) brightness(0.8);
+    opacity: 0.9;
+    margin-bottom: 1rem;
+}
+
+#services .brand-svg {
+    opacity: 0.1;
+}
+
+.service-item {
+    background-color: #292738;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.service-item:hover {
+    background-color: #333445;
+    transform: translateY(-2px);
+}
+
+.service-item img {
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+/* Services responsive adjustments */
+@media (max-width: 1024px) {
+    #services header {
+        text-align: center;
+    }
+    
+    #services .absolute {
+        display: none;
+    }
+    
+    #services .flex-col {
+        gap: 30px;
+    }
+}
+
+@media (max-width: 768px) {
+    #services .service-item {
+        text-align: center;
+    }
+    
+    #services .service-item .flex-row {
+        flex-direction: column;
+    }
+}
+
+/* Contact Section Styles */
+#contact .waveline-svg {
+    filter: invert(1) brightness(0.8);
+    opacity: 0.9;
+    margin-bottom: 1rem;
+}
+
+#contact .brand-svg {
+    opacity: 0.1;
+}
+
+.form-field {
+    position: relative;
+}
+
+.form-field input,
+.form-field textarea {
+    transition: all 0.3s ease;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+    box-shadow: 0 0 0 2px rgba(69, 90, 120, 0.3);
+}
+
+.error-message {
+    margin-top: 5px;
+    font-size: 14px;
+}
+
+/* Modal Styles */
+#thankyouModal {
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(10px);
+}
+
+#modalOverlay {
+    backdrop-filter: blur(2px);
+}
+
+/* Form button loading state */
+#submitBtn:disabled {
+    cursor: not-allowed !important;
+    opacity: 0.7;
+}
+
+/* Contact responsive adjustments */
+@media (max-width: 1024px) {
+    #contact header {
+        text-align: center;
+        max-width: 100%;
+        margin-bottom: 30px;
+    }
+    
+    #contact .absolute {
+        display: none;
+    }
+    
+    #contact .flex-col {
+        gap: 30px;
+    }
+    
+    #contact aside {
+        margin-top: 0;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    #contact {
+        padding: 30px 15px;
+    }
+    
+    #contact h2 {
+        font-size: 32px;
+    }
+    
+    #contact p {
+        font-size: 18px;
+    }
+    
+    #thankyouModal {
+        max-width: 90%;
+        height: auto;
+        min-height: 400px;
+        padding: 20px;
+    }
+    
+    #thankyouModal h3 {
+        font-size: 22px;
+    }
+    
+    #thankyouModal p {
+        font-size: 18px;
+    }
+    
+    #thankyouModal img {
+        width: 150px;
+        height: 150px;
+    }
+}
+
+/* GSAP Animation Styles */
+.hero-animate, .about-animate, .projects-animate, .services-animate, .contact-animate {
+    /* Override any existing transitions to prevent conflicts with GSAP */
+    transition: none !important;
+    /* Ensure consistent transform origin */
+    transform-origin: center center;
+}

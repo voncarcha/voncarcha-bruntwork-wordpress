@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hello world! | bruntwork-wordpress</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com/">
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com/"></script>
+    
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        poppins: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#000A1D',
+                        secondary: '#000B26',
+                        white: '#f2f2f2',
+                        black: '#000000',
+                        app_100: '#000A1D',
+                        app_200: '#000B26',
+                        app_300: '#292738',
+                        app_400: '#186EF2',
+                        app_500: '#6D18EF',
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                        'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
+                        'gradient-app': 'linear-gradient(to right, #186EF2, #6D18EF)',
+                        'gradient-app-hover': 'linear-gradient(to left, #186EF2, #6D18EF)',
+                        'gradient-app-vertical': 'linear-gradient(to bottom, #186EF2, #6D18EF)',
+                        'gradient-app-diagonal': 'linear-gradient(135deg, #186EF2, #6D18EF)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Responsive admin bar positioning */
+        @media screen and (max-width: 782px) {
+            .admin-bar header.fixed {
+                top: 46px !important;
+            }
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Navigation functionality
+            const menuToggle = document.getElementById('menuToggle');
+            const menuClose = document.getElementById('menuClose');
+            const sideNav = document.getElementById('sideNav');
+            const navOverlay = document.getElementById('navOverlay');
+            const topNav = document.getElementById('topNav');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            let isNavOpen = false;
+            let isScrollingUp = true;
+            let prevScrollY = 0;
+
+            // Toggle navigation
+            function toggleNav() {
+                isNavOpen = !isNavOpen;
+                if (isNavOpen) {
+                    sideNav.classList.remove('translate-x-full');
+                    navOverlay.classList.remove('opacity-0', 'invisible');
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    sideNav.classList.add('translate-x-full');
+                    navOverlay.classList.add('opacity-0', 'invisible');
+                    document.body.style.overflow = '';
+                }
+            }
+
+            // Close navigation
+            function closeNav() {
+                if (isNavOpen) {
+                    isNavOpen = false;
+                    sideNav.classList.add('translate-x-full');
+                    navOverlay.classList.add('opacity-0', 'invisible');
+                    document.body.style.overflow = '';
+                }
+            }
+
+            // Scroll behavior
+            function handleScroll() {
+                const currentScrollY = window.scrollY;
+                isScrollingUp = currentScrollY < prevScrollY;
+                
+                if (isScrollingUp) {
+                    topNav.classList.remove('absolute');
+                    topNav.classList.add('fixed');
+                } else {
+                    topNav.classList.remove('fixed');
+                    topNav.classList.add('absolute');
+                }
+                
+                prevScrollY = currentScrollY;
+            }
+
+            // Event listeners
+            menuToggle.addEventListener('click', toggleNav);
+            menuClose.addEventListener('click', toggleNav);
+            navOverlay.addEventListener('click', closeNav);
+            
+            // Close nav when clicking nav links
+            navLinks.forEach(link => {
+                link.addEventListener('click', closeNav);
+            });
+
+            // Scroll listener
+            window.addEventListener('scroll', handleScroll);
+
+            // ESC key to close nav
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && isNavOpen) {
+                    closeNav();
+                }
+            });
+
+            // Projects Show More functionality
+            const showMoreBtn = document.getElementById('showMoreBtn');
+            const showMoreContainer = document.getElementById('showMoreContainer');
+            const additionalProjects = document.querySelectorAll('.additional-project');
+            
+            if (showMoreBtn && additionalProjects.length > 0) {
+                showMoreBtn.addEventListener('click', function() {
+                    // Show all additional projects
+                    additionalProjects.forEach(project => {
+                        project.classList.remove('hidden');
+                    });
+                    
+                    // Hide the show more button
+                    showMoreContainer.style.display = 'none';
+                });
+            }
+
+            // Contact Form functionality
+            const contactForm = document.getElementById('contactForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const thankyouModal = document.getElementById('thankyouModal');
+            const modalOverlay = document.getElementById('modalOverlay');
+            const closeModal = document.getElementById('closeModal');
+            
+            if (contactForm) {
+                contactForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // Get form data
+                    const name = document.getElementById('name').value.trim();
+                    const email = document.getElementById('email').value.trim();
+                    const message = document.getElementById('message').value.trim();
+                    
+                    // Clear previous error messages
+                    const errorMessages = document.querySelectorAll('.error-message');
+                    errorMessages.forEach(error => error.classList.add('hidden'));
+                    
+                    // Validate form
+                    let isValid = true;
+                    
+                    if (!name) {
+                        document.querySelector('#name + .error-message').classList.remove('hidden');
+                        isValid = false;
+                    }
+                    
+                    if (!email || !isValidEmail(email)) {
+                        document.querySelector('#email + .error-message').classList.remove('hidden');
+                        isValid = false;
+                    }
+                    
+                    if (!message) {
+                        document.querySelector('#message + .error-message').classList.remove('hidden');
+                        isValid = false;
+                    }
+                    
+                    if (isValid) {
+                        // Show loading state
+                        submitBtn.innerHTML = 'Sending...';
+                        submitBtn.disabled = true;
+                        submitBtn.classList.add('cursor-not-allowed', 'bg-slate-900');
+                        submitBtn.classList.remove('bg-gradient-app', 'hover:bg-gradient-app-hover');
+                        
+                        // Simulate form submission (replace with actual submission logic)
+                        setTimeout(() => {
+                            // Reset form
+                            contactForm.reset();
+                            
+                            // Reset button
+                            submitBtn.innerHTML = 'Send';
+                            submitBtn.disabled = false;
+                            submitBtn.classList.remove('cursor-not-allowed', 'bg-slate-900');
+                            submitBtn.classList.add('bg-gradient-app', 'hover:bg-gradient-app-hover');
+                            
+                            // Show thank you modal
+                            showThankYouModal();
+                        }, 1500);
+                    }
+                });
+            }
+            
+            // Email validation function
+            function isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+            
+            // Show thank you modal
+            function showThankYouModal() {
+                thankyouModal.classList.remove('hidden');
+                modalOverlay.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+            
+            // Hide thank you modal
+            function hideThankYouModal() {
+                thankyouModal.classList.add('hidden');
+                modalOverlay.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+            
+            // Modal close events
+            if (closeModal) {
+                closeModal.addEventListener('click', hideThankYouModal);
+            }
+            
+            if (modalOverlay) {
+                modalOverlay.addEventListener('click', hideThankYouModal);
+            }
+            
+            // ESC key to close modal
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && !thankyouModal.classList.contains('hidden')) {
+                    hideThankYouModal();
+                }
+            });
+
+            // GSAP Animations
+            // Register ScrollTrigger plugin
+            gsap.registerPlugin(ScrollTrigger);
+
+            // animateWithGsap utility function
+            const animateWithGsap = (target, animationProps, scrollProps = {}) => {
+                gsap.to(target, {
+                    ...animationProps,
+                    scrollTrigger: {
+                        trigger: target,
+                        toggleActions: "play none none none",
+                        start: "top 85%",
+                        ...scrollProps,
+                    },
+                });
+            };
+
+            // Utility function for creating stagger animations
+            const createStaggerAnimation = (sectionName, selector, options = {}) => {
+                const {
+                    staggerAmount = 0.4,
+                    delay = 300,
+                    duration = 0.8,
+                    ease = "power2.out",
+                    startPosition = "top 85%"
+                } = options;
+
+                console.log(`Initializing GSAP ${sectionName} animations with stagger`);
+                
+                // Set initial state for elements - hidden
+                gsap.set(selector, { 
+                    opacity: 0, 
+                    y: 30,
+                    visibility: "hidden"
+                });
+
+                // Small delay to ensure DOM is settled
+                setTimeout(() => {
+                    // Create timeline for staggered animation
+                    const timeline = gsap.timeline({
+                        scrollTrigger: {
+                            trigger: selector,
+                            toggleActions: "play none none none",
+                            start: startPosition,
+                        }
+                    });
+
+                    // Animate each element with stagger
+                    timeline.to(selector, {
+                        opacity: 1,
+                        y: 0,
+                        visibility: "visible",
+                        duration: duration,
+                        ease: ease,
+                        stagger: {
+                            amount: staggerAmount,
+                            from: "start",
+                        }
+                    });
+
+                    console.log(`GSAP ${sectionName} stagger animations initialized`);
+                }, delay);
+            };
+
+            // Initialize all section animations
+            const initializeAllAnimations = () => {
+                // Clear any existing ScrollTriggers
+                ScrollTrigger.killAll();
+                
+                // Initialize each section with custom settings
+                createStaggerAnimation("hero", ".hero-animate", {
+                    staggerAmount: 0.3,
+                    delay: 300
+                });
+                
+                createStaggerAnimation("about", ".about-animate", {
+                    staggerAmount: 0.4,
+                    delay: 400
+                });
+                
+                createStaggerAnimation("projects", ".projects-animate", {
+                    staggerAmount: 0.5,
+                    delay: 500
+                });
+                
+                createStaggerAnimation("services", ".services-animate", {
+                    staggerAmount: 0.6,
+                    delay: 600
+                });
+                
+                createStaggerAnimation("contact", ".contact-animate", {
+                    staggerAmount: 0.3,
+                    delay: 700
+                });
+
+                // Refresh ScrollTrigger to recalculate positions after all animations
+                setTimeout(() => {
+                    ScrollTrigger.refresh();
+                    console.log("All GSAP stagger animations initialized and ScrollTrigger refreshed");
+                }, 800);
+            };
+
+            // Initialize animations after DOM is ready
+            initializeAllAnimations();
+
+            // Brand logos infinite scroll animation
+            const initializeBrandAnimation = () => {
+                const brandTrack = document.getElementById('brandLogosTrack');
+                if (brandTrack) {
+                    // Get the width of the first set of logos (half the total)
+                    const logoItems = brandTrack.querySelectorAll('.brand-logo-item');
+                    const totalItems = logoItems.length;
+                    const halfItems = totalItems / 2;
+                    
+                    // Calculate the distance to scroll (width of half the logos)
+                    let scrollDistance = 0;
+                    for (let i = 0; i < halfItems; i++) {
+                        scrollDistance += logoItems[i].offsetWidth + 40; // 40px is the gap
+                    }
+                    
+                    // Create infinite scroll animation
+                    gsap.to(brandTrack, {
+                        x: -scrollDistance,
+                        duration: 30, // 20 seconds for one complete cycle
+                        ease: "none",
+                        repeat: -1, // Infinite repeat
+                        repeatDelay: 0
+                    });
+                    
+                    console.log("Brand logos infinite scroll animation initialized");
+                }
+            };
+
+            // Initialize brand animation with a delay to ensure DOM is ready
+            setTimeout(initializeBrandAnimation, 500);
+        });
+    </script>
+    <title>Hello world! &ndash; bruntwork-wordpress</title>
+<meta name="robots" content="max-image-preview:large">
+	<style>img:is([sizes="auto" i], [sizes^="auto," i]) { contain-intrinsic-size: 3000px 1500px }</style>
+	<link rel="alternate" type="application/rss+xml" title="bruntwork-wordpress &raquo; Hello world! Comments Feed" href="/hello-world/feed/">
+<script type="text/javascript">
+/* <![CDATA[ */
+window._wpemojiSettings = {"baseUrl":"https:\/\/s.w.org\/images\/core\/emoji\/16.0.1\/72x72\/","ext":".png","svgUrl":"https:\/\/s.w.org\/images\/core\/emoji\/16.0.1\/svg\/","svgExt":".svg","source":{"concatemoji":"\/wp-includes\/js\/wp-emoji-release.min.js?ver=6.8.2"}};
+/*! This file is auto-generated */
+!function(s,n){var o,i,e;function c(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(o,JSON.stringify(t))}catch(e){}}function p(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data),a=(e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0),new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data));return t.every(function(e,t){return e===a[t]})}function u(e,t){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);for(var n=e.getImageData(16,16,1,1),a=0;a<n.data.length;a++)if(0!==n.data[a])return!1;return!0}function f(e,t,n,a){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\udde8\ud83c\uddf6","\ud83c\udde8\u200b\ud83c\uddf6")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!a(e,"\ud83e\udedf")}return!1}function g(e,t,n,a){var r="undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):s.createElement("canvas"),o=r.getContext("2d",{willReadFrequently:!0}),i=(o.textBaseline="top",o.font="600 32px Arial",{});return e.forEach(function(e){i[e]=t(o,e,n,a)}),i}function t(e){var t=s.createElement("script");t.src=e,t.defer=!0,s.head.appendChild(t)}"undefined"!=typeof Promise&&(o="wpEmojiSettingsSupports",i=["flag","emoji"],n.supports={everything:!0,everythingExceptFlag:!0},e=new Promise(function(e){s.addEventListener("DOMContentLoaded",e,{once:!0})}),new Promise(function(t){var n=function(){try{var e=JSON.parse(sessionStorage.getItem(o));if("object"==typeof e&&"number"==typeof e.timestamp&&(new Date).valueOf()<e.timestamp+604800&&"object"==typeof e.supportTests)return e.supportTests}catch(e){}return null}();if(!n){if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&URL.createObjectURL&&"undefined"!=typeof Blob)try{var e="postMessage("+g.toString()+"("+[JSON.stringify(i),f.toString(),p.toString(),u.toString()].join(",")+"));",a=new Blob([e],{type:"text/javascript"}),r=new Worker(URL.createObjectURL(a),{name:"wpTestEmojiSupports"});return void(r.onmessage=function(e){c(n=e.data),r.terminate(),t(n)})}catch(e){}c(n=g(i,f,p,u))}t(n)}).then(function(e){for(var t in e)n.supports[t]=e[t],n.supports.everything=n.supports.everything&&n.supports[t],"flag"!==t&&(n.supports.everythingExceptFlag=n.supports.everythingExceptFlag&&n.supports[t]);n.supports.everythingExceptFlag=n.supports.everythingExceptFlag&&!n.supports.flag,n.DOMReady=!1,n.readyCallback=function(){n.DOMReady=!0}}).then(function(){return e}).then(function(){var e;n.supports.everything||(n.readyCallback(),(e=n.source||{}).concatemoji?t(e.concatemoji):e.wpemoji&&e.twemoji&&(t(e.twemoji),t(e.wpemoji)))}))}((window,document),window._wpemojiSettings);
+/* ]]> */
+</script>
+<style id="wp-emoji-styles-inline-css" type="text/css">
+
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+</style>
+<link rel="stylesheet" id="wp-block-library-css" href="/wp-includes/css/dist/block-library/style.min.css?ver=6.8.2" type="text/css" media="all">
+<style id="classic-theme-styles-inline-css" type="text/css">
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+</style>
+<style id="global-styles-inline-css" type="text/css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgba(6,147,227,1) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgba(252,185,0,1) 0%,rgba(255,105,0,1) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgba(255,105,0,1) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgba(255, 255, 255, 1), 6px 6px rgba(0, 0, 0, 1);--wp--preset--shadow--crisp: 6px 6px 0px rgba(0, 0, 0, 1);}:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}
+:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}
+:root :where(.wp-block-pullquote){font-size: 1.5em;line-height: 1.6;}
+</style>
+<link rel="stylesheet" id="bruntwork-theme-style-css" href="/wp-content/themes/bruntwork/style.css?ver=6.8.2" type="text/css" media="all">
+<link rel="https://api.w.org/" href="/wp-json/"><link rel="alternate" title="JSON" type="application/json" href="/wp-json/wp/v2/posts/1"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="/xmlrpc.php?rsd">
+<meta name="generator" content="WordPress 6.8.2">
+<link rel="canonical" href="/hello-world/">
+<link rel="shortlink" href="/?p=1">
+<link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="/wp-json/oembed/1.0/embed?url=%2Fhello-world%2F">
+<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="/wp-json/oembed/1.0/embed?url=%2Fhello-world%2F&amp;format=xml">
+</head>
+
+<body class="wp-singular post-template-default single single-post postid-1 single-format-standard wp-theme-bruntwork">
+
+<!-- Top Navigation -->
+<nav id="topNav" class="py-[0px] left-0 top-0 z-50 w-full transition-all duration-300 fixed" style="top: 0">
+    <section class="mx-auto flex max-w-[1650px] items-center justify-between">
+        <a href="/" class="block w-[150px] ml-[15px]">
+            <img src="/wp-content/themes/bruntwork/images/logo.png" alt="bruntwork-wordpress" class="h-12 w-auto object-contain">
+        </a>
+        <button id="menuToggle" class="block mr-[40px] p-2 hover:bg-app_300 rounded-lg transition-colors">
+            <img src="/wp-content/themes/bruntwork/images/menu-icon.svg" alt="Menu" class="w-7 h-6">
+        </button>
+    </section>
+</nav>
+
+<!-- Side Navigation -->
+<nav id="sideNav" class="fixed right-0 top-0 z-50 h-full w-full max-w-[400px] bg-slate-700 transition-all duration-300 translate-x-full">
+    <button id="menuClose" class="absolute right-[40px] top-[40px] block p-2 hover:bg-slate-600 rounded-lg transition-colors">
+        <img src="/wp-content/themes/bruntwork/images/menu-close.svg" alt="Close" class="w-6 h-6">
+    </button>
+    <ul class="flex flex-col gap-[20px] p-[50px] text-[26px] text-white font-poppins">
+        <li>
+            <a href="/" class="nav-link hover:text-app_400 transition-colors">
+                Home
+            </a>
+        </li>
+        <li>
+            <a href="/#about" class="nav-link hover:text-app_400 transition-colors">
+                About
+            </a>
+        </li>
+        <li>
+            <a href="/#projects" class="nav-link hover:text-app_400 transition-colors">
+                Projects
+            </a>
+        </li>
+        <li>
+            <a href="/#services" class="nav-link hover:text-app_400 transition-colors">
+                Services
+            </a>
+        </li>
+        <li>
+            <a href="/#contact" class="nav-link hover:text-app_400 transition-colors">
+                Contact
+            </a>
+        </li>
+    </ul>
+</nav>
+
+<!-- Navigation Overlay -->
+<div id="navOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 opacity-0 invisible transition-all duration-300"></div>
+
+<!-- Hero Section -->
+<section class="relative flex min-h-[900px] w-full justify-center bg-gray-900 bg-hero-grid bg-cover bg-center bg-no-repeat px-[15px]" style="background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), url('/wp-content/themes/bruntwork/images/grid.png')">
+    <article class="relative z-20 mx-auto flex max-w-[1200px] flex-col items-center justify-center md:gap-[50px] lg:flex-row">
+        <section class="md:flex-1 pt-[180px] lg:pt-0">
+            <h1 class="hero-text hero-animate mb-[10px] text-[35px] md:text-[60px] font-semibold leading-[1] text-white">
+                This is a title for a hero section BruntWork
+            </h1>
+            <p class="hero-text hero-animate mb-[10px] text-[18px] font-normal leading-[1.4] text-white">
+                Proident labore dolor et occaecat anim consequat duis elit sunt fugiat et.
+            </p>
+            <a href="#contact" class="hero-animate bg-gradient-app hover:bg-gradient-app-hover mt-[30px] flex items-center justify-center h-[50px] rounded-[10px] px-[40px] text-[20px] font-bold text-white max-w-[250px] transition-all duration-300">
+                Get in touch
+            </a>
+        </section>
+        <div class="flex max-w-[680px] flex-1 items-center justify-center">
+            <img src="/wp-content/themes/bruntwork/images/hero-1.png" alt="Hero Image" class="hero-image h-auto w-full" width="780" height="686">
+        </div>
+    </article>
+
+    <!-- Wave decoration -->
+    <div class="absolute bottom-0 left-0 z-10 flex items-center justify-center w-full">
+        <img src="/wp-content/themes/bruntwork/images/wave.png" alt="Wave decoration" class="h-auto w-full" width="3836" height="1480">
+    </div>
+</section>
+
+<!-- Brand Section -->
+<article class="relative bg-primary px-[15px] pt-[50px] pb-[100px] overflow-hidden">
+    <section class="mx-auto max-w-[1200px]">
+        <header class="relative flex flex-col items-center justify-center text-center">
+            <span class="absolute left-[50%] top-[-30px] translate-x-[-50%]">
+                <img src="/wp-content/themes/bruntwork/images/brand.svg" alt="Brand Background" class="brand-svg">
+            </span>
+            <img src="/wp-content/themes/bruntwork/images/waveline.svg" alt="Wave Line" class="waveline-svg mb-4">
+            <div class="flex flex-col gap-[20px]">
+                <h2 class="max-w-[700px] flex-1 text-[40px] font-bold leading-tight text-white">
+                    Brands we've worked with
+                </h2>
+            </div>
+        </header>
+        <div class="mt-[50px] overflow-hidden" id="brandLogosContainer">
+            <ul class="flex items-center gap-[40px] whitespace-nowrap" id="brandLogosTrack">
+                <!-- First set of logos -->
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://netflix.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://logos-world.net/wp-content/uploads/2020/04/Netflix-Logo-700x394.png" alt="Netflix" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://spotify.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://storage.googleapis.com/pr-newsroom-wp/1/2018/11/Spotify_Logo_CMYK_Green.png" alt="Spotify" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://apple.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://www.apple.com/ac/structured-data/images/knowledge_graph_logo.png?202311020207" alt="Apple" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://microsoft.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://img-prod-cms-rt-microsoft-com.akamaized.net/cms/api/am/imageFileData/RE1Mu3b?ver=5c31" alt="Microsoft" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://google.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png" alt="Google" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://github.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://github.githubassets.com/assets/GitHub-Mark-ea2971cee799.png" alt="GitHub" class="brand-logo">
+                    </a>
+                </li>
+
+                <!-- Additional 10 brands -->
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://amazon.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Amazon_logo.svg/512px-Amazon_logo.svg.png" alt="Amazon" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://meta.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Meta_Platforms_Inc._logo.svg/2560px-Meta_Platforms_Inc._logo.svg.png" alt="Meta" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://tesla.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Tesla_Motors.svg/512px-Tesla_Motors.svg.png" alt="Tesla" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://nike.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://logos-world.net/wp-content/uploads/2020/04/Nike-Logo-700x394.png" alt="Nike" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://samsung.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Samsung_Logo.svg/2560px-Samsung_Logo.svg.png" alt="Samsung" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://intel.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Intel_logo_%282006-2020%29.svg/2048px-Intel_logo_%282006-2020%29.svg.png" alt="Intel" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://oracle.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://logos-world.net/wp-content/uploads/2020/09/Oracle-Logo.png" alt="Oracle" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://ibm.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/IBM_logo.svg/2560px-IBM_logo.svg.png" alt="IBM" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://salesforce.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Salesforce.com_logo.svg/2560px-Salesforce.com_logo.svg.png" alt="Salesforce" class="brand-logo">
+                    </a>
+                </li>
+
+                <!-- Duplicate set for seamless loop -->
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://netflix.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://logos-world.net/wp-content/uploads/2020/04/Netflix-Logo-700x394.png" alt="Netflix" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://spotify.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://storage.googleapis.com/pr-newsroom-wp/1/2018/11/Spotify_Logo_CMYK_Green.png" alt="Spotify" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://apple.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://www.apple.com/ac/structured-data/images/knowledge_graph_logo.png?202311020207" alt="Apple" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://microsoft.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://img-prod-cms-rt-microsoft-com.akamaized.net/cms/api/am/imageFileData/RE1Mu3b?ver=5c31" alt="Microsoft" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://google.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png" alt="Google" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://github.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://github.githubassets.com/assets/GitHub-Mark-ea2971cee799.png" alt="GitHub" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://amazon.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Amazon_logo.svg/512px-Amazon_logo.svg.png" alt="Amazon" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://meta.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Meta_Platforms_Inc._logo.svg/2560px-Meta_Platforms_Inc._logo.svg.png" alt="Meta" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://tesla.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Tesla_Motors.svg/512px-Tesla_Motors.svg.png" alt="Tesla" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://nike.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://logos-world.net/wp-content/uploads/2020/04/Nike-Logo-700x394.png" alt="Nike" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://samsung.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Samsung_Logo.svg/2560px-Samsung_Logo.svg.png" alt="Samsung" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://intel.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Intel_logo_%282006-2020%29.svg/2048px-Intel_logo_%282006-2020%29.svg.png" alt="Intel" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://oracle.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://logos-world.net/wp-content/uploads/2020/09/Oracle-Logo.png" alt="Oracle" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://ibm.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/IBM_logo.svg/2560px-IBM_logo.svg.png" alt="IBM" class="brand-logo">
+                    </a>
+                </li>
+                <li class="brand-logo-item flex-shrink-0">
+                    <a href="https://salesforce.com/" target="_blank" rel="noopener noreferrer" class="brand-logo-link">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Salesforce.com_logo.svg/2560px-Salesforce.com_logo.svg.png" alt="Salesforce" class="brand-logo">
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </section>
+</article>
+
+<!-- About Section -->
+<article class="w-full overflow-hidden bg-primary px-[15px] py-[50px]" id="about">
+    <section class="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-[20px] lg:flex-row">
+        <header class="relative">
+            <span class="absolute left-[-30px] top-[-30px]">
+                <img src="/wp-content/themes/bruntwork/images/who.svg" alt="Background" class="brand-svg">
+            </span>
+            <img src="/wp-content/themes/bruntwork/images/waveline.svg" alt="Wave Line" class="mb-4">
+            <h2 class="about-animate max-w-[700px] text-[40px] font-bold leading-tight text-white font-poppins">
+                Who we are
+            </h2>
+
+            <p class="about-animate mt-[20px] max-w-[700px] text-[20px] text-white font-poppins">
+                Nostrud incididunt elit esse qui velit incididunt consectetur. Enim ipsum enim fugiat reprehenderit consequat consequat. Voluptate minim ullamco non aliqua consequat amet ut. Qui officia sint eiusmod laborum adipisicing labore elit excepteur.
+            </p>
+            <p class="about-animate mt-[20px] max-w-[700px] text-[20px] text-white font-poppins">
+                Aliquip occaecat quis in nostrud. Consequat consequat eu officia adipisicing aliqua labore labore labore adipisicing in est. Duis id officia nulla ullamco aute enim esse dolore.
+            </p>
+            <p class="about-animate mt-[20px] max-w-[700px] text-[20px] text-white font-poppins">
+                Pariatur Lorem do id sit dolor id nisi mollit magna ullamco tempor. Magna est non quis cupidatat reprehenderit aliqua sunt et eiusmod commodo adipisicing. Cupidatat minim proident irure eiusmod occaecat aliqua.
+            </p>
+        </header>
+
+        <div class="mt-[30px] flex max-w-[480px] items-center justify-center md:mt-0">
+            <img src="/wp-content/themes/bruntwork/images/hero-2.png" alt="About Us" class="h-auto w-full object-contain" width="1008" height="1153">
+        </div>
+    </section>
+</article>
+
+<!-- Projects Section -->
+<article class="bg-primary py-[100px] px-[15px] overflow-hidden" id="projects">
+    <section class="mx-auto max-w-[1200px]">
+        <header class="relative mb-[50px] flex flex-col items-center justify-center text-center">
+            <span class="absolute left-[50%] top-[-30px] translate-x-[-50%]">
+                <img src="/wp-content/themes/bruntwork/images/projects.svg" alt="Projects Background" class="brand-svg">
+            </span>
+            <img src="/wp-content/themes/bruntwork/images/waveline.svg" alt="Wave Line" class="mb-4">
+            <section class="flex flex-col gap-[20px]">
+                <h2 class="projects-animate max-w-[700px] flex-1 text-[40px] font-bold leading-tight text-white font-poppins">
+                    Checkout our Recently<br>
+                    Completed Projects
+                </h2>
+            </section>
+        </header>
+        <ul class="mb-[40px] grid grid-cols-1 md:grid-cols-2 gap-[20px]" id="projectGrid">
+            <!-- Project 1: Jello Studios -->
+            <li class="projects-animate group relative project-item">
+                <section class="relative overflow-hidden rounded-[15px] bg-neutral-700">
+                    <div class="block rounded-[15px]">
+                        <img src="/wp-content/themes/bruntwork/images/bg-proj-jello.png" alt="Jello Studios" class="w-full h-auto object-cover" width="600" height="600">
+                    </div>
+                    <aside class="absolute left-[50%] top-[50%] z-10 w-full max-w-[500px] translate-x-[-50%] translate-y-[-50%]">
+                        <a href="https://jello-studios.com/" target="_blank" rel="noopener noreferrer" title="Visit Site" aria-label="Visit Site" class="hover:bg-gradient-app-hover bg-gradient-app mx-auto flex w-[280px] md:w-[350px] items-center justify-center gap-[10px] rounded-full px-[40px] py-[20px] text-center text-white transition-all duration-300">
+                            <span class="text-[20px] font-bold font-poppins">Jello Studios</span>
+                            <img src="/wp-content/themes/bruntwork/images/icon-arrow.svg" alt="Arrow" class="w-[25px] h-[25px]">
+                        </a>
+                    </aside>
+                    <div class="absolute bottom-0 left-0 h-full w-full rounded-[15px] bg-black opacity-80 group-hover:opacity-30 transition-opacity duration-300"></div>
+                </section>
+            </li>
+
+            <!-- Project 2: Menelaou Law -->
+            <li class="projects-animate group relative project-item">
+                <section class="relative overflow-hidden rounded-[15px] bg-neutral-700">
+                    <div class="block rounded-[15px]">
+                        <img src="/wp-content/themes/bruntwork/images/bg-proj-law.png" alt="Menelaou Law" class="w-full h-auto object-cover" width="600" height="600">
+                    </div>
+                    <aside class="absolute left-[50%] top-[50%] z-10 w-full max-w-[500px] translate-x-[-50%] translate-y-[-50%]">
+                        <a href="https://menelaou-law.com/" target="_blank" rel="noopener noreferrer" title="Visit Site" aria-label="Visit Site" class="hover:bg-gradient-app-hover bg-gradient-app mx-auto flex w-[280px] md:w-[350px] items-center justify-center gap-[10px] rounded-full px-[40px] py-[20px] text-center text-white transition-all duration-300">
+                            <span class="text-[20px] font-bold font-poppins">Menelaou Law</span>
+                            <img src="/wp-content/themes/bruntwork/images/icon-arrow.svg" alt="Arrow" class="w-[25px] h-[25px]">
+                        </a>
+                    </aside>
+                    <div class="absolute bottom-0 left-0 h-full w-full rounded-[15px] bg-black opacity-80 group-hover:opacity-30 transition-opacity duration-300"></div>
+                </section>
+            </li>
+
+            <!-- Project 3: PHP Global (Hidden by default) -->
+            <li class="projects-animate group relative project-item hidden additional-project">
+                <section class="relative overflow-hidden rounded-[15px] bg-neutral-700">
+                    <div class="block rounded-[15px]">
+                        <img src="/wp-content/themes/bruntwork/images/bg-proj-php.png" alt="PHP Global" class="w-full h-auto object-cover" width="600" height="600">
+                    </div>
+                    <aside class="absolute left-[50%] top-[50%] z-10 w-full max-w-[500px] translate-x-[-50%] translate-y-[-50%]">
+                        <a href="https://php.je/" target="_blank" rel="noopener noreferrer" title="Visit Site" aria-label="Visit Site" class="hover:bg-gradient-app-hover bg-gradient-app mx-auto flex w-[280px] md:w-[350px] items-center justify-center gap-[10px] rounded-full px-[40px] py-[20px] text-center text-white transition-all duration-300">
+                            <span class="text-[20px] font-bold font-poppins">PHP Global</span>
+                            <img src="/wp-content/themes/bruntwork/images/icon-arrow.svg" alt="Arrow" class="w-[25px] h-[25px]">
+                        </a>
+                    </aside>
+                    <div class="absolute bottom-0 left-0 h-full w-full rounded-[15px] bg-black opacity-80 group-hover:opacity-30 transition-opacity duration-300"></div>
+                </section>
+            </li>
+
+            <!-- Project 4: Amber Digital (Hidden by default) -->
+            <li class="projects-animate group relative project-item hidden additional-project">
+                <section class="relative overflow-hidden rounded-[15px] bg-neutral-700">
+                    <div class="block rounded-[15px]">
+                        <img src="/wp-content/themes/bruntwork/images/bg-proj-amber.png" alt="Amber Digital" class="w-full h-auto object-cover" width="600" height="600">
+                    </div>
+                    <aside class="absolute left-[50%] top-[50%] z-10 w-full max-w-[500px] translate-x-[-50%] translate-y-[-50%]">
+                        <a href="https://amberdigital.io/" target="_blank" rel="noopener noreferrer" title="Visit Site" aria-label="Visit Site" class="hover:bg-gradient-app-hover bg-gradient-app mx-auto flex w-[280px] md:w-[350px] items-center justify-center gap-[10px] rounded-full px-[40px] py-[20px] text-center text-white transition-all duration-300">
+                            <span class="text-[20px] font-bold font-poppins">Amber Digital</span>
+                            <img src="/wp-content/themes/bruntwork/images/icon-arrow.svg" alt="Arrow" class="w-[25px] h-[25px]">
+                        </a>
+                    </aside>
+                    <div class="absolute bottom-0 left-0 h-full w-full rounded-[15px] bg-black opacity-80 group-hover:opacity-30 transition-opacity duration-300"></div>
+                </section>
+            </li>
+
+            <!-- Project 5: Beanstalk Ventures (Hidden by default) -->
+            <li class="projects-animate group relative project-item hidden additional-project">
+                <section class="relative overflow-hidden rounded-[15px] bg-neutral-700">
+                    <div class="block rounded-[15px]">
+                        <img src="/wp-content/themes/bruntwork/images/bg-proj-beanstalk.png" alt="Beanstalk Ventures" class="w-full h-auto object-cover" width="600" height="600">
+                    </div>
+                    <aside class="absolute left-[50%] top-[50%] z-10 w-full max-w-[500px] translate-x-[-50%] translate-y-[-50%]">
+                        <a href="https://beanstalkventures.ltd/" target="_blank" rel="noopener noreferrer" title="Visit Site" aria-label="Visit Site" class="hover:bg-gradient-app-hover bg-gradient-app mx-auto flex w-[280px] md:w-[350px] items-center justify-center gap-[10px] rounded-full px-[40px] py-[20px] text-center text-white transition-all duration-300">
+                            <span class="text-[20px] font-bold font-poppins">Beanstalk Ventures</span>
+                            <img src="/wp-content/themes/bruntwork/images/icon-arrow.svg" alt="Arrow" class="w-[25px] h-[25px]">
+                        </a>
+                    </aside>
+                    <div class="absolute bottom-0 left-0 h-full w-full rounded-[15px] bg-black opacity-80 group-hover:opacity-30 transition-opacity duration-300"></div>
+                </section>
+            </li>
+
+            <!-- Project 6: Traffic Tub (Hidden by default) -->
+            <li class="projects-animate group relative project-item hidden additional-project">
+                <section class="relative overflow-hidden rounded-[15px] bg-neutral-700">
+                    <div class="block rounded-[15px]">
+                        <img src="/wp-content/themes/bruntwork/images/bg-proj-traffictub.png" alt="Traffic Tub" class="w-full h-auto object-cover" width="600" height="600">
+                    </div>
+                    <aside class="absolute left-[50%] top-[50%] z-10 w-full max-w-[500px] translate-x-[-50%] translate-y-[-50%]">
+                        <a href="https://ttub.hodl.limited/" target="_blank" rel="noopener noreferrer" title="Visit Site" aria-label="Visit Site" class="hover:bg-gradient-app-hover bg-gradient-app mx-auto flex w-[280px] md:w-[350px] items-center justify-center gap-[10px] rounded-full px-[40px] py-[20px] text-center text-white transition-all duration-300">
+                            <span class="text-[20px] font-bold font-poppins">Traffic Tub</span>
+                            <img src="/wp-content/themes/bruntwork/images/icon-arrow.svg" alt="Arrow" class="w-[25px] h-[25px]">
+                        </a>
+                    </aside>
+                    <div class="absolute bottom-0 left-0 h-full w-full rounded-[15px] bg-black opacity-80 group-hover:opacity-30 transition-opacity duration-300"></div>
+                </section>
+            </li>
+        </ul>
+
+        <div class="flex justify-center" id="showMoreContainer">
+            <button id="showMoreBtn" class="bg-gradient-app hover:bg-gradient-app-hover h-[50px] rounded-[10px] px-[40px] text-[20px] font-bold text-white font-poppins transition-all duration-300">
+                Show More
+            </button>
+        </div>
+    </section>
+</article>
+
+<!-- Services Section -->
+<article class="overflow-hidden bg-primary py-[50px] md:py-[100px]" id="services">
+    <section class="mx-auto max-w-[1200px]">
+        <header class="relative mb-[50px] flex flex-col items-center justify-center text-center">
+            <span class="absolute left-[50%] top-[-30px] translate-x-[-50%]">
+                <img src="/wp-content/themes/bruntwork/images/services.svg" alt="Services Background" class="brand-svg">
+            </span>
+            <img src="/wp-content/themes/bruntwork/images/waveline.svg" alt="Wave Line" class="mb-4">
+            <section class="flex flex-col gap-[20px]">
+                <h2 class="services-animate max-w-[700px] flex-1 text-[40px] font-bold leading-tight text-white font-poppins">
+                    How we work
+                </h2>
+            </section>
+        </header>
+        <section class="flex flex-col gap-[50px] pt-[50px] lg:flex-row">
+            <aside class="flex-1">
+                <div class="flex items-center justify-center">
+                    <img src="/wp-content/themes/bruntwork/images/services.png" alt="Services" class="w-full h-auto max-w-[500px] object-contain" width="500" height="500">
+                </div>
+            </aside>
+            <ul class="flex-1 px-[15px] text-center md:text-left">
+                <!-- Service 1: Web Strategy & Planning -->
+                <li class="services-animate mb-[20px] flex flex-col items-center gap-[10px] rounded-lg bg-[#292738] px-[30px] py-[25px] md:flex-row md:gap-[30px] transition-all duration-300 hover:bg-[#333445]">
+                    <div class="block">
+                        <img src="/wp-content/themes/bruntwork/images/service-icon-2.png" alt="Web Strategy &amp; Planning" class="w-[40px] h-[40px] object-contain" width="40" height="40">
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="mb-[8px] text-lg font-semibold text-white font-poppins">
+                            Web Strategy &amp; Planning
+                        </h3>
+                        <p class="text-sm text-gray-300 font-poppins">
+                            We map out your goals, audience, and functionality to build a roadmap that sets your site up for success.
+                        </p>
+                    </div>
+                </li>
+
+                <!-- Service 2: Branding & Identity -->
+                <li class="services-animate mb-[20px] flex flex-col items-center gap-[10px] rounded-lg bg-[#292738] px-[30px] py-[25px] md:flex-row md:gap-[30px] transition-all duration-300 hover:bg-[#333445]">
+                    <div class="block">
+                        <img src="/wp-content/themes/bruntwork/images/service-icon-1.png" alt="Branding &amp; Identity" class="w-[40px] h-[40px] object-contain" width="40" height="40">
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="mb-[8px] text-lg font-semibold text-white font-poppins">
+                            Branding &amp; Identity
+                        </h3>
+                        <p class="text-sm text-gray-300 font-poppins">
+                            We craft a visual identity that reflects your brand's personality &mdash; from logos to tone, colors to consistency.
+                        </p>
+                    </div>
+                </li>
+
+                <!-- Service 3: Web Design & Development -->
+                <li class="services-animate mb-[20px] flex flex-col items-center gap-[10px] rounded-lg bg-[#292738] px-[30px] py-[25px] md:flex-row md:gap-[30px] transition-all duration-300 hover:bg-[#333445]">
+                    <div class="block">
+                        <img src="/wp-content/themes/bruntwork/images/service-icon-5.png" alt="Web Design &amp; Development" class="w-[40px] h-[40px] object-contain" width="40" height="40">
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="mb-[8px] text-lg font-semibold text-white font-poppins">
+                            Web Design &amp; Development
+                        </h3>
+                        <p class="text-sm text-gray-300 font-poppins">
+                            We design sleek, responsive websites and bring them to life with clean, scalable code.
+                        </p>
+                    </div>
+                </li>
+
+                <!-- Service 4: Launch & Maintenance -->
+                <li class="services-animate mb-[20px] flex flex-col items-center gap-[10px] rounded-lg bg-[#292738] px-[30px] py-[25px] md:flex-row md:gap-[30px] transition-all duration-300 hover:bg-[#333445]">
+                    <div class="block">
+                        <img src="/wp-content/themes/bruntwork/images/service-icon-4.png" alt="Launch &amp; Maintenance" class="w-[40px] h-[40px] object-contain" width="40" height="40">
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="mb-[8px] text-lg font-semibold text-white font-poppins">
+                            Launch &amp; Maintenance
+                        </h3>
+                        <p class="text-sm text-gray-300 font-poppins">
+                            From go-live to ongoing support, we ensure your site stays fast, secure, and up to date.
+                        </p>
+                    </div>
+                </li>
+            </ul>
+        </section>
+    </section>
+</article>
+
+<!-- Contact Section -->
+<article class="relative w-full bg-primary px-[15px] py-[50px] overflow-hidden" id="contact">
+    <section class="mx-auto flex max-w-[1200px] flex-col justify-between lg:flex-row">
+        <header class="relative max-w-[500px]">
+            <span class="absolute left-[-30px] top-[-30px]">
+                <img src="/wp-content/themes/bruntwork/images/contact.svg" alt="Contact Background" class="brand-svg">
+            </span>
+            <img src="/wp-content/themes/bruntwork/images/waveline.svg" alt="Wave Line" class="mb-4">
+            <h2 class="contact-animate max-w-[700px] text-[40px] font-bold leading-tight text-white font-poppins">
+                Ready to Work Together?
+            </h2>
+            <p class="contact-animate mt-[20px] max-w-[700px] text-[20px] text-white font-poppins">
+                Send us a message and we will get back to you as soon as possible.
+            </p>
+        </header>
+        <aside class="contact-animate mb-[50px] mt-[30px] w-full max-w-[500px] lg:mt-0">
+            <form id="contactForm" class="flex flex-col gap-[20px]">
+                <!-- Full Name Field -->
+                <div class="form-field">
+                    <input type="text" name="name" id="name" placeholder="*Full Name" required class="w-full h-[50px] px-[20px] rounded-[10px] border-0 bg-white text-black font-poppins text-[16px] focus:outline-none focus:ring-2 focus:ring-app_400">
+                    <span class="error-message text-red-400 text-sm hidden">Full name is required</span>
+                </div>
+
+                <!-- Email Field -->
+                <div class="form-field">
+                    <input type="email" name="email" id="email" placeholder="*Email" required class="w-full h-[50px] px-[20px] rounded-[10px] border-0 bg-white text-black font-poppins text-[16px] focus:outline-none focus:ring-2 focus:ring-app_400">
+                    <span class="error-message text-red-400 text-sm hidden">Valid email is required</span>
+                </div>
+
+                <!-- Message Field -->
+                <div class="form-field">
+                    <textarea name="message" id="message" placeholder="*Message" required rows="5" class="w-full px-[20px] py-[15px] rounded-[10px] border-0 bg-white text-black font-poppins text-[16px] resize-none focus:outline-none focus:ring-2 focus:ring-app_400"></textarea>
+                    <span class="error-message text-red-400 text-sm hidden">Message is required</span>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="submitBtn" class="bg-gradient-app hover:bg-gradient-app-hover h-[50px] rounded-[10px] text-[20px] font-bold text-white font-poppins transition-all duration-300 cursor-pointer">
+                    Send
+                </button>
+            </form>
+        </aside>
+    </section>
+
+    <!-- Thank You Modal -->
+    <section id="thankyouModal" class="fixed left-[50%] top-[50%] z-50 flex h-[500px] w-full max-w-[500px] translate-x-[-50%] translate-y-[-50%] items-center justify-center rounded-[30px] bg-slate-700 text-white hidden">
+        <div class="text-center p-[30px]">
+            <div class="mb-[20px] flex items-center justify-center">
+                <img src="/wp-content/themes/bruntwork/images/icon-thankyou.png" alt="Thank You" class="w-[200px] h-[200px] object-contain" width="200" height="200">
+            </div>
+            <h3 class="text-[26px] font-bold font-poppins">Thank you for contacting us!</h3>
+            <p class="mb-[30px] mt-[10px] text-[20px] font-poppins">
+                We will get back to you as soon as possible.
+            </p>
+            <button id="closeModal" class="bg-gradient-app hover:bg-gradient-app-hover h-[50px] w-[200px] rounded-[10px] text-[20px] font-bold text-white font-poppins transition-all duration-300">
+                Close
+            </button>
+        </div>
+    </section>
+
+    <!-- Modal Overlay -->
+    <div id="modalOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+</article>
+
+<footer class="bg-gray-900 text-white py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <p class="text-gray-300">&copy; 2025 bruntwork-wordpress. All rights reserved.</p>
+    </div>
+</footer>
+
+<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"\/*"},{"not":{"href_matches":["\/wp-*.php","\/wp-admin\/*","\/wp-content\/uploads\/*","\/wp-content\/*","\/wp-content\/plugins\/*","\/wp-content\/themes\/bruntwork\/*","\/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+</body>
+</html>
